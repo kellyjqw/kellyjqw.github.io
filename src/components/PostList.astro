@@ -1,0 +1,99 @@
+---
+import { useT, type Lang } from '../i18n/ui';
+import { postUrl, formatDate, type Post } from '../i18n/posts';
+
+interface Props {
+  posts: Post[];
+  lang: Lang;
+  /** 显示是 technical 还是 personal */
+  showCategory?: boolean;
+  showDesc?: boolean;
+}
+const { posts, lang, showCategory = false, showDesc = false } = Astro.props;
+const t = useT(lang);
+---
+
+{
+  posts.length === 0 ? (
+    <p class="empty">{t('list.empty')}</p>
+  ) : (
+    <ul class="posts">
+      {posts.map((p) => (
+        <li>
+          <a href={postUrl(p)}>
+            <span class="date">{formatDate(p.data.date)}</span>
+            <span class="title">
+              {p.data.title}
+              {p.data.draft && <span class="draft">draft</span>}
+            </span>
+            {showCategory && p.data.category && <span class="cat">{t(`cat.${p.data.category}`)}</span>}
+          </a>
+          {showDesc && <p class="desc">{p.data.description}</p>}
+        </li>
+      ))}
+    </ul>
+  )
+}
+
+<style>
+  .posts {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+  }
+  li {
+    padding: 0.55rem 0;
+  }
+  a {
+    display: flex;
+    align-items: baseline;
+    gap: 1rem;
+    text-decoration: none;
+  }
+  .date,
+  .cat {
+    flex-shrink: 0;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+  }
+  .cat {
+    margin-left: auto;
+  }
+  .title {
+    font-size: 1.08rem;
+    line-height: 1.5;
+    transition: color 0.2s;
+  }
+  a:hover .title {
+    color: var(--red);
+  }
+  .draft {
+    margin-left: 0.5em;
+    font: 600 1rem var(--hand);
+    color: var(--red);
+  }
+  .desc {
+    margin: 0.15rem 0 0 6.4rem;
+    font-size: 0.92rem;
+    line-height: 1.6;
+    color: var(--ink-2);
+  }
+  .empty {
+    color: var(--ink-2);
+    font-style: italic;
+  }
+  @media (max-width: 560px) {
+    a {
+      flex-wrap: wrap;
+      gap: 0 1rem;
+    }
+    .title {
+      width: 100%;
+      order: 2;
+    }
+    .desc {
+      margin-left: 0;
+    }
+  }
+</style>

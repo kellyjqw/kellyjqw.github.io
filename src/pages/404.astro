@@ -1,0 +1,20 @@
+---
+import Base from '../layouts/Base.astro';
+import { url } from '../i18n/posts';
+---
+
+<Base lang="zh" title="404">
+  <section class="narrow nf">
+    <h1>404</h1>
+    <p>这里什么都没有。可能是链接写错了，也可能是我还没写。</p>
+    <p>Nothing here. Maybe the link is off, or maybe I haven't written it yet.</p>
+    <p class="btns"><a class="link" href={url('zh/')}>回首页</a> <a class="link" href={url('en/')}>go home</a></p>
+  </section>
+</Base>
+
+<style>
+  .nf { padding-top: 5rem; }
+  h1 { font-size: 4rem; font-style: italic; margin: 0 0 1rem; }
+  p { color: var(--ink-2); margin: 0.3rem 0; }
+  .btns { display: flex; gap: 1.5rem; margin-top: 1.5rem; font-family: var(--mono); font-size: 0.85rem; }
+</style>

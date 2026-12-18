@@ -1,0 +1,111 @@
+---
+import { useT, langs, type Lang } from '../i18n/ui';
+import { url } from '../i18n/posts';
+
+interface Props {
+  lang: Lang;
+  altPath: Partial<Record<Lang, string>>;
+}
+const { lang, altPath } = Astro.props;
+const t = useT(lang);
+const other = langs.find((l) => l !== lang)!;
+const otherHref = url(`${other}/${altPath[other] ?? ''}`);
+const path = Astro.url.pathname;
+const items = [
+  { href: url(`${lang}/posts/`), label: t('nav.posts') },
+  { href: url(`${lang}/about/`), label: t('nav.about') },
+];
+---
+
+<header class="site-header narrow">
+  <div class="logo">
+    <button id="theme-toggle" type="button" title={t('theme.dark')} aria-label={t('theme.dark')}>
+      <svg class="moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+      </svg>
+      <svg class="sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+        <circle cx="12" cy="12" r="5"></circle>
+        <path d="M12 1v2M12 21v2M4.22 4.22l1.42 1.42M18.36 18.36l1.42 1.42M1 12h2M21 12h2M4.22 19.78l1.42-1.42M18.36 5.64l1.42-1.42"></path>
+      </svg>
+    </button>
+    <a href={otherHref} hreflang={other} lang={other} class="lang">{other === 'zh' ? '中文' : 'EN'}</a>
+  </div>
+
+  <nav aria-label="main">
+    {items.map((it) => <a href={it.href} class:list={{ on: path.startsWith(it.href) }}>{it.label}</a>)}
+  </nav>
+</header>
+
+<script>
+  // 记住语言偏好，下次访问根路径时直接跳过去
+  localStorage.setItem('lang', document.documentElement.lang.startsWith('zh') ? 'zh' : 'en');
+
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    const root = document.documentElement;
+    root.dataset.theme = root.dataset.theme === 'dark' ? 'light' : 'dark';
+    localStorage.setItem('theme', root.dataset.theme);
+  });
+</script>
+
+<style>
+  .site-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.5rem;
+    min-height: 64px;
+    padding-top: 0.6rem;
+  }
+  .logo {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+  #theme-toggle {
+    display: flex;
+    margin-left: -0.2rem;
+    background: none;
+    border: none;
+    padding: 0.2rem;
+    cursor: pointer;
+    color: var(--ink-2);
+    transition: color 0.2s;
+  }
+  #theme-toggle:hover {
+    color: var(--ink);
+  }
+  :global([data-theme='dark']) .moon,
+  :global([data-theme='light']) .sun {
+    display: none;
+  }
+  nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.2rem;
+  }
+  nav a {
+    font-size: 0.98rem;
+    color: var(--ink-2);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+    transition: color 0.2s;
+  }
+  nav a:hover {
+    color: var(--ink);
+  }
+  nav a.on {
+    color: var(--ink);
+    border-bottom-color: currentColor;
+  }
+  .lang {
+    font-family: var(--mono);
+    font-size: 0.8rem;
+    color: var(--ink-2);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .lang:hover {
+    color: var(--ink);
+  }
+</style>

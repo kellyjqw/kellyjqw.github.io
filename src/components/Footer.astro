@@ -1,0 +1,46 @@
+---
+import { useT, type Lang } from '../i18n/ui';
+import { url } from '../i18n/posts';
+import { SITE } from '../config';
+
+interface Props {
+  lang: Lang;
+}
+const { lang } = Astro.props;
+const t = useT(lang);
+const links = [
+  { label: 'github', href: SITE.github },
+  { label: 'linkedin', href: SITE.linkedin },
+  { label: 'email', href: SITE.email && `mailto:${SITE.email}` },
+  { label: 'rss', href: url(`${lang}/rss.xml`) },
+].filter((l) => l.href);
+---
+
+<footer class="site-footer narrow">
+  <p>© {new Date().getFullYear()} {SITE.name}</p>
+  <p class="links">
+    {links.map((l) => <a href={l.href} rel="me noopener" class="link">{l.label}</a>)}
+  </p>
+</footer>
+
+<style>
+  .site-footer {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.5rem 2rem;
+    margin-top: 7rem;
+    padding: 1.5rem 0 2.5rem;
+    border-top: 1px solid var(--rule);
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-2);
+  }
+  p {
+    margin: 0;
+  }
+  .links {
+    display: flex;
+    gap: 1.2rem;
+  }
+</style>

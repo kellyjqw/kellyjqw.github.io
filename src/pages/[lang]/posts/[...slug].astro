@@ -1,0 +1,340 @@
+---
+import { getCollection, render } from 'astro:content';
+import Base from '../../../layouts/Base.astro';
+import { useT, languages, type Lang } from '../../../i18n/ui';
+import { splitId, formatDate, readingMinutes, url, postUrl, type Post } from '../../../i18n/posts';
+
+export async function getStaticPaths() {
+  const all = await getCollection('posts', (p) => !(import.meta.env.PROD && p.data.draft));
+  const ids = new Set(all.map((p) => p.id));
+  return all.map((post) => {
+    const { lang, slug } = splitId(post.id);
+    const translations = (Object.keys(languages) as Lang[]).filter((l) => l !== lang && ids.has(`${l}/${slug}`));
+    // 同语言的文章按时间排好，得到上一篇 / 下一篇
+    const side = all
+      .filter((p) => splitId(p.id).lang === lang)
+      .sort((a, b) => a.data.date.valueOf() - b.data.date.valueOf());
+    const i = side.findIndex((p) => p.id === post.id);
+    return {
+      params: { lang, slug },
+      props: { post, translations, prev: side[i - 1], next: side[i + 1] },
+    };
+  });
+}
+
+interface Props {
+  post: Post;
+  translations: Lang[];
+  prev?: Post;
+  next?: Post;
+}
+const { post, translations, prev, next } = Astro.props;
+const { lang, slug } = splitId(post.id);
+const t = useT(lang);
+const { Content, headings } = await render(post);
+const { title, description, date, updated, tags, paper, project, draft } = post.data;
+const toc = headings.filter((h) => h.depth === 2);
+const altPath = Object.fromEntries(translations.map((l) => [l, `posts/${slug}/`]));
+const hasMath = /\$\$|\$[^$\s]/.test(post.body ?? '');
+---
+
+<Base lang={lang} title={title} description={description} altPath={altPath} katex={hasMath}>
+  <div class="progress" aria-hidden="true"><div id="bar"></div></div>
+
+  <article>
+    <header class="narrow post-head">
+      <p class="label">
+        <a href={url(`${lang}/posts/`)} class="kicker">{t('nav.posts')}</a>
+        {draft && <span class="draft">draft</span>}
+      </p>
+      <h1>{title}</h1>
+      <p class="desc">{description}</p>
+      <p class="meta">
+        <span>{formatDate(date)}</span>
+        {updated && <span>{t('post.updated')} {formatDate(updated)}</span>}
+        <span>{readingMinutes(post.body)} {t('post.min')}</span>
+        {
+          translations.map((l) => (
+            <a href={url(`${l}/posts/${slug}/`)} hreflang={l} class="link">
+              {t('post.alsoIn')}
+            </a>
+          ))
+        }
+      </p>
+    </header>
+
+    {
+      paper && (
+        <aside class="narrow">
+          <div class="card taped">
+            <p class="label">{t('post.paper')}</p>
+            <p class="card-title">{paper.url ? <a href={paper.url} class="link">{paper.title} ↗</a> : paper.title}</p>
+            <p class="card-sub">
+              {paper.authors}
+              {paper.venue && <> — {paper.venue}</>}
+            </p>
+          </div>
+        </aside>
+      )
+    }
+    {
+      project && (
+        <aside class="narrow">
+          <div class="card taped">
+            {project.stack.length > 0 && (
+              <>
+                <p class="label">{t('post.builtWith')}</p>
+                <p class="card-sub">{project.stack.join(' · ')}</p>
+              </>
+            )}
+            {project.status && <p class="status">{project.status}</p>}
+            <p class="card-links">
+              {project.demo && <a href={project.demo} class="link">{t('post.demo')} ↗</a>}
+              {project.repo && <a href={project.repo} class="link">{t('post.source')} ↗</a>}
+            </p>
+          </div>
+        </aside>
+      )
+    }
+
+    <div class="body-wrap">
+      <div class="narrow prose">
+        <Content />
+      </div>
+      {
+        toc.length > 2 && (
+          <nav class="toc" aria-label={t('post.toc')}>
+            <p class="label">{t('post.toc')}</p>
+            <ol>
+              {toc.map((h) => (
+                <li>
+                  <a href={`#${h.slug}`}>{h.text}</a>
+                </li>
+              ))}
+            </ol>
+          </nav>
+        )
+      }
+    </div>
+
+    <footer class="narrow post-foot">
+      <p class="end">{t('post.thanks')}</p>
+      {tags.length > 0 && <p class="tags">{tags.map((tg) => <span>#{tg}</span>)}</p>}
+      <nav class="pn">
+        {
+          prev ? (
+            <a href={postUrl(prev)} class="pn-item">
+              <span class="label">← {t('post.prev')}</span>
+              <span class="pn-title">{prev.data.title}</span>
+            </a>
+          ) : (
+            <span />
+          )
+        }
+        {
+          next && (
+            <a href={postUrl(next)} class="pn-item right">
+              <span class="label">{t('post.next')} →</span>
+              <span class="pn-title">{next.data.title}</span>
+            </a>
+          )
+        }
+      </nav>
+    </footer>
+  </article>
+</Base>
+
+<script>
+  const bar = document.getElementById('bar');
+  const update = () => {
+    const h = document.documentElement;
+    const p = h.scrollTop / Math.max(1, h.scrollHeight - h.clientHeight);
+    if (bar) bar.style.transform = `scaleX(${p})`;
+  };
+  addEventListener('scroll', update, { passive: true });
+  update();
+
+  const links = document.querySelectorAll<HTMLAnchorElement>('.toc a');
+  const obs = new IntersectionObserver(
+    (entries) =>
+      entries.forEach((e) => {
+        if (e.isIntersecting)
+          links.forEach((a) => a.classList.toggle('on', a.getAttribute('href') === `#${e.target.id}`));
+      }),
+    { rootMargin: '0px 0px -70% 0px' },
+  );
+  document.querySelectorAll('.prose h2[id]').forEach((h) => obs.observe(h));
+</script>
+
+<style>
+  .progress {
+    position: fixed;
+    inset: 0 0 auto 0;
+    height: 2px;
+    z-index: 20;
+  }
+  #bar {
+    height: 100%;
+    background: var(--red);
+    transform-origin: left;
+    transform: scaleX(0);
+  }
+  .post-head {
+    padding: 4.5rem 0 1rem;
+  }
+  .label {
+    margin: 0;
+  }
+  .kicker {
+    color: var(--red);
+    text-decoration: none;
+  }
+  .draft {
+    margin-left: 0.6em;
+    font: 600 1.05rem var(--hand);
+    color: var(--red);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+  h1 {
+    margin: 0.6rem 0 0;
+    font-size: clamp(2.4rem, 6vw, 3.4rem);
+    line-height: 1.12;
+  }
+  :lang(zh-CN) h1 {
+    font-size: clamp(2rem, 5vw, 2.7rem);
+    line-height: 1.3;
+  }
+  .desc {
+    margin: 1rem 0;
+    font-size: 1.2rem;
+    font-style: italic;
+    color: var(--ink-2);
+  }
+  .meta {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.3rem 1.3rem;
+    margin: 0;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-3);
+  }
+  .meta .link {
+    color: var(--ink-2);
+  }
+  .card {
+    margin: 2.2rem 0 0.5rem;
+    padding: 1.3rem 1.5rem 1.1rem;
+    background: var(--card);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.08), 0 8px 20px -12px rgba(0, 0, 0, 0.25);
+    rotate: -0.7deg;
+    font-family: var(--mono);
+    font-size: 0.85rem;
+    line-height: 1.6;
+  }
+  .card p {
+    margin: 0;
+  }
+  .card-title {
+    margin-top: 0.3rem !important;
+    font: italic 1.35rem/1.3 var(--display);
+  }
+  .card-sub {
+    margin-top: 0.2rem !important;
+    color: var(--ink-2);
+  }
+  .status {
+    margin-top: 0.6rem !important;
+    font: 600 1.15rem var(--hand);
+    color: var(--red);
+  }
+  .card-links {
+    display: flex;
+    gap: 1.4rem;
+    margin-top: 0.6rem !important;
+  }
+  .body-wrap {
+    position: relative;
+    margin-top: 2.5rem;
+  }
+  .toc {
+    position: absolute;
+    top: 0;
+    left: calc(50% + 380px);
+    height: 100%;
+    width: 180px;
+  }
+  .toc .label,
+  .toc ol {
+    position: sticky;
+    top: 2rem;
+  }
+  .toc ol {
+    top: 3.6rem;
+    margin: 0.6rem 0 0;
+    padding: 0;
+    list-style: none;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    line-height: 1.5;
+  }
+  .toc li {
+    margin-bottom: 0.5rem;
+  }
+  .toc a {
+    color: var(--ink-3);
+    text-decoration: none;
+    transition: color 0.2s;
+  }
+  .toc a:hover,
+  .toc a.on {
+    color: var(--red);
+  }
+  .post-foot {
+    margin-top: 4rem;
+  }
+  .end {
+    text-align: center;
+    font: italic 1.1rem var(--display);
+    color: var(--ink-3);
+  }
+  .tags {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.4rem 1rem;
+    font-family: var(--mono);
+    font-size: 0.75rem;
+    color: var(--ink-2);
+  }
+  .pn {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-top: 3rem;
+    padding-top: 1.5rem;
+    border-top: 1px solid var(--rule);
+  }
+  .pn-item {
+    display: flex;
+    flex-direction: column;
+    text-decoration: none;
+  }
+  .pn-item.right {
+    text-align: right;
+    grid-column: 2;
+  }
+  .pn-title {
+    font-size: 1.05rem;
+    transition: color 0.2s;
+  }
+  .pn-item:hover .pn-title {
+    color: var(--red);
+  }
+  @media (max-width: 1220px) {
+    .toc {
+      display: none;
+    }
+  }
+</style>

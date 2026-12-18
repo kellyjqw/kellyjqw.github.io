@@ -1,0 +1,101 @@
+export const languages = { zh: '中文', en: 'English' } as const;
+export type Lang = keyof typeof languages;
+export const langs = Object.keys(languages) as Lang[];
+export const defaultLang: Lang = 'zh';
+
+export const categories = ['technical', 'personal'] as const;
+export type Category = (typeof categories)[number];
+
+export const ui = {
+  zh: {
+    'site.description': 'Kelly 的个人小站：偶尔写写技术、论文、项目和生活。',
+    'nav.posts': '文章',
+    'nav.about': '关于',
+    'side.technical': 'A 面',
+    'side.personal': 'B 面',
+    'cat.technical': '技术',
+    'cat.personal': '生活',
+    'cat.technical.desc': '代码、论文、做项目时的笔记。',
+    'cat.personal.desc': '关于生活、成长和一些碎碎念。',
+    'home.hi': '嗨，我是 Kelly',
+    'home.currently': '最近',
+    'home.made': '做过的东西',
+    'home.posts': '最近的文章',
+    'home.allPosts': '全部 →',
+    'home.sayHi': '打个招呼',
+    'home.sayHiBody': '想聊项目、论文，或者只是推荐一首歌，都欢迎来找我。',
+    'home.resume': '简历',
+    'about.title': '关于',
+    'about.edu': '学历',
+    'about.elsewhere': '其他地方',
+    'posts.title': '文章',
+    'posts.sub': '随缘更新。有想法了就写一点。',
+    'post.min': '分钟',
+    'post.updated': '改于',
+    'post.alsoIn': '也有英文版',
+    'post.paper': '这篇论文',
+    'post.builtWith': '用到的',
+    'post.source': '源码',
+    'post.demo': '试试看',
+    'post.toc': '目录',
+    'post.thanks': '谢谢你读到这里 :)',
+    'post.prev': '上一篇',
+    'post.next': '下一篇',
+    'list.empty': '这里还没有东西，过阵子再来看看～',
+    'list.all': '全部',
+    'theme.dark': '关灯',
+    'theme.light': '开灯',
+    '404.title': '这里什么都没有',
+    '404.body': '可能是链接写错了，也可能是我还没写。',
+    '404.back': '回首页',
+  },
+  en: {
+    'site.description': "Kelly's little corner: occasional notes on tech, papers, projects and life.",
+    'nav.posts': 'posts',
+    'nav.about': 'about',
+    'side.technical': 'side a',
+    'side.personal': 'side b',
+    'cat.technical': 'technical',
+    'cat.personal': 'personal',
+    'cat.technical.desc': 'notes on code, papers, and things i build.',
+    'cat.personal.desc': 'life, growing up, and other musings.',
+    'home.hi': "hi, i'm kelly",
+    'home.currently': 'currently',
+    'home.made': "things i've made",
+    'home.posts': 'recent posts',
+    'home.allPosts': 'all →',
+    'home.sayHi': 'say hi',
+    'home.sayHiBody': 'happy to chat about projects, papers, or just trade song recs.',
+    'home.resume': 'resume',
+    'about.title': 'about',
+    'about.edu': 'education',
+    'about.elsewhere': 'elsewhere',
+    'posts.title': 'posts',
+    'posts.sub': 'updated whenever i feel like it.',
+    'post.min': 'min',
+    'post.updated': 'updated',
+    'post.alsoIn': 'also in 中文',
+    'post.paper': 'the paper',
+    'post.builtWith': 'built with',
+    'post.source': 'source',
+    'post.demo': 'try it',
+    'post.toc': 'contents',
+    'post.thanks': 'thanks for reading :)',
+    'post.prev': 'previous',
+    'post.next': 'next',
+    'list.empty': 'nothing here yet — check back later.',
+    'list.all': 'all',
+    'theme.dark': 'lights off',
+    'theme.light': 'lights on',
+    '404.title': 'nothing here',
+    '404.body': "maybe the link is off, or maybe i haven't written it yet.",
+    '404.back': 'go home',
+  },
+} as const;
+
+export type UIKey = keyof (typeof ui)['zh'];
+
+export function useT(lang: Lang) {
+  return (key: UIKey, vars: Record<string, string | number> = {}) =>
+    String(ui[lang][key] ?? ui[defaultLang][key]).replace(/\{(\w+)\}/g, (_, k) => String(vars[k] ?? ''));
+}
