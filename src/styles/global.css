@@ -14,7 +14,7 @@
 
   --display: 'Instrument Serif', 'LXGW WenKai', 'Songti SC', serif;
   --serif: 'Source Serif 4', 'LXGW WenKai', 'Songti SC', Georgia, serif;
-  --mono: 'IBM Plex Mono', 'LXGW WenKai', ui-monospace, monospace;
+  --mono: 'IBM Plex Mono', ui-monospace, monospace;
   --hand: 'Caveat', 'LXGW WenKai', cursive;
   color-scheme: light;
 }
@@ -100,6 +100,34 @@ a {
 .narrow {
   width: min(680px, 100% - 3rem);
   margin-inline: auto;
+}
+
+.wide {
+  width: min(1120px, 100% - 3rem);
+  margin-inline: auto;
+}
+@media (min-width: 900px) {
+  .wide {
+    width: min(1120px, 100% - 8rem);
+  }
+}
+
+/* 页面里的小节标题（电脑和手机统一） */
+.content h2 {
+  margin: 0 0 1.1rem;
+  font-size: 1.6rem;
+}
+.content section + section {
+  margin-top: 3.4rem;
+}
+
+/* 中文字体没有斜体，强行倾斜很难看 */
+html:lang(zh-CN) * {
+  font-style: normal !important;
+}
+/* 中文粗体是浏览器硬造的，用颜色区分层级就够了 */
+html:lang(zh-CN) :is(strong, b, .name, .degree) {
+  font-weight: 500;
 }
 
 .label {

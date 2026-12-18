@@ -1,6 +1,6 @@
 ---
 import Base from '../../../layouts/Base.astro';
-import PageHead from '../../../components/PageHead.astro';
+import Split from '../../../components/Split.astro';
 import PostList from '../../../components/PostList.astro';
 import { langs, useT, type Lang } from '../../../i18n/ui';
 import { getPosts } from '../../../i18n/posts';
@@ -15,8 +15,18 @@ const posts = await getPosts(lang);
 ---
 
 <Base lang={lang} title={t('posts.title')} altPath={{ zh: 'posts/', en: 'posts/' }}>
-  <PageHead title={t('posts.title')} subtitle={t('posts.sub')} />
-  <div class="narrow">
+  <Split>
+    <div slot="side">
+      <h1>{t('posts.title')}</h1>
+      <p class="sub">{t('posts.sub')}</p>
+    </div>
     <PostList posts={posts} lang={lang} showDesc />
-  </div>
+  </Split>
 </Base>
+
+<style>
+  .sub {
+    margin: 0.6rem 0 0;
+    color: var(--ink-2);
+  }
+</style>

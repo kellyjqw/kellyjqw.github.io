@@ -1,0 +1,38 @@
+---
+// 电脑端：左边一栏放标题/介绍（滚动时停住），右边放内容；手机上变成上下排列
+---
+
+<div class="split wide">
+  <aside class="side"><slot name="side" /></aside>
+  <div class="content"><slot /></div>
+</div>
+
+<style>
+  .split {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 2.5rem;
+    padding-top: 4rem;
+  }
+  .side :global(h1) {
+    margin: 0;
+    font-size: clamp(2.4rem, 5vw, 3.2rem);
+  }
+  @media (min-width: 900px) {
+    .split {
+      grid-template-columns: 300px minmax(0, 1fr);
+      gap: 5.5rem;
+      padding-top: 6rem;
+    }
+    .side {
+      position: sticky;
+      top: 3rem;
+      align-self: start;
+    }
+  }
+  @media (max-width: 560px) {
+    .split {
+      padding-top: 2.5rem;
+    }
+  }
+</style>

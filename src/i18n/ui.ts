@@ -9,6 +9,7 @@ export type Category = (typeof categories)[number];
 export const ui = {
   zh: {
     'site.description': 'Kelly 的个人小站：偶尔写写技术、论文、项目和生活。',
+    'nav.home': '首页',
     'nav.posts': '文章',
     'nav.about': '关于',
     'side.technical': 'A 面',
@@ -51,6 +52,7 @@ export const ui = {
   },
   en: {
     'site.description': "Kelly's little corner: occasional notes on tech, papers, projects and life.",
+    'nav.home': 'home',
     'nav.posts': 'posts',
     'nav.about': 'about',
     'side.technical': 'side a',

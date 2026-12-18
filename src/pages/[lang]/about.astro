@@ -1,9 +1,8 @@
 ---
 import Base from '../../layouts/Base.astro';
-import PageHead from '../../components/PageHead.astro';
+import Split from '../../components/Split.astro';
 import { langs, useT, type Lang } from '../../i18n/ui';
-import { url } from '../../i18n/posts';
-import { SITE, DEGREES } from '../../config';
+import { DEGREES } from '../../config';
 
 export function getStaticPaths() {
   return langs.map((lang) => ({ params: { lang } }));
@@ -13,18 +12,13 @@ const lang = Astro.params.lang as Lang;
 const t = useT(lang);
 const pages = import.meta.glob<{ Content: any }>('../../about/*.md', { eager: true });
 const { Content } = pages[`../../about/${lang}.md`];
-const links = [
-  { label: 'github', href: SITE.github },
-  { label: 'linkedin', href: SITE.linkedin },
-  { label: 'email', href: SITE.email && `mailto:${SITE.email}` },
-  { label: t('home.resume'), href: SITE.resume && url(SITE.resume) },
-].filter((l) => l.href);
 ---
 
 <Base lang={lang} title={t('about.title')} altPath={{ zh: 'about/', en: 'about/' }}>
-  <PageHead title={t('about.title')} />
-  <div class="narrow">
-    <div class="prose"><Content /></div>
+  <Split>
+    <h1 slot="side">{t('about.title')}</h1>
+
+    <section class="prose"><Content /></section>
 
     <section>
       <h2>{t('about.edu')}</h2>
@@ -42,24 +36,12 @@ const links = [
         }
       </ul>
     </section>
-
-    <section>
-      <h2>{t('about.elsewhere')}</h2>
-      <p class="links">
-        {links.map((l) => <a href={l.href} class="link" rel="me noopener">{l.label}</a>)}
-      </p>
-    </section>
-  </div>
+  </Split>
 </Base>
 
 <style>
-  section {
-    margin-top: 3rem;
-  }
-  h2 {
-    margin: 0 0 1rem;
-    font-size: 1.7rem;
-    font-style: italic;
+  .prose :global(p:first-child) {
+    margin-top: 0;
   }
   .edu {
     list-style: none;
@@ -70,12 +52,12 @@ const links = [
     display: grid;
     grid-template-columns: 4rem 1fr;
     gap: 1rem;
-    padding: 0.4rem 0;
+    padding: 0.35rem 0;
     align-items: baseline;
   }
   .year {
-    font-family: var(--mono);
-    font-size: 0.85rem;
+    font-size: 0.92rem;
+    font-variant-numeric: tabular-nums;
     color: var(--ink-3);
   }
   .degree {
@@ -85,13 +67,5 @@ const links = [
   .school {
     color: var(--ink-2);
     font-size: 0.95rem;
-  }
-  .links {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 1.4rem;
-    margin: 0;
-    font-family: var(--mono);
-    font-size: 0.85rem;
   }
 </style>
